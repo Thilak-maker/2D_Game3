@@ -36,11 +36,13 @@
           <button class="button button-primary" data-action="play">Begin expedition <span>↗</span></button>
           <button class="button button-quiet" data-action="continue">Continue expedition</button>
           <button class="button button-quiet" data-action="levels">Choose a level</button>
+          <button class="button button-quiet" data-action="challenge">Challenge mode</button>
         </div>
         <nav class="menu-links" aria-label="Game information">
           <button class="text-button" data-action="howto">How to play <span>→</span></button>
           <button class="text-button" data-action="settings">Settings <span>→</span></button>
           <button class="text-button" data-action="credits">Credits <span>→</span></button>
+          <button class="text-button" data-action="achievements">Honors <span>→</span></button>
         </nav>
       </div>
       <div class="menu-footer"><span>THREE TOWERS. ONE SHARED WIND.</span><span>EST. 1897 · REBUILT 2026</span></div>
@@ -59,7 +61,7 @@
       </div>
 
       <div class="game-layout">
-        <div class="playfield-wrap">
+        <div class="playfield-wrap" id="playfield-wrap">
           <canvas id="game-canvas" width="1200" height="720" aria-label="Interactive wind tower puzzle. Drag a rotor to tune it."></canvas>
           <div class="canvas-caption"><span id="level-subtitle">A careful hand can tame any storm.</span><span>DRAG ROTOR CUPS TO TUNE</span></div>
         </div>
@@ -91,8 +93,19 @@
             <div class="action-progress" id="action-progress" aria-label="Actions until gravity shift"><i></i><i></i><i></i><i></i><i></i></div>
           </section>
 
-          <div class="rail-hint"><span class="hint-icon">↻</span><span>Balance every tower.<br>Watch for the <b>gust lull.</b></span></div>
+          <section class="instrument-card network-card">
+            <div class="card-heading"><span>WIND SOURCES</span><span class="unit-label">LIVE</span></div>
+            <div id="wind-source-readings" class="source-readings"></div>
+          </section>
+
+          <div class="rail-hint"><span class="hint-icon">↻</span><span id="context-hint">Balance every tower.<br>Watch for the <b>gust lull.</b></span></div>
         </aside>
+      </div>
+      <div class="game-actions">
+        <button class="tool-button" data-action="undo" title="Undo last rotor adjustment (Ctrl+Z)">↶ <span>UNDO</span></button>
+        <button class="tool-button" data-action="hint">✧ <span>HINT</span></button>
+        <span class="challenge-readout is-hidden" id="challenge-readout">CHALLENGE <b id="challenge-timer">90s</b><i>·</i><b id="challenge-actions">12</b> MOVES LEFT</span>
+        <span id="run-hint">Select a rotor to reveal a tuning hint.</span>
       </div>
       <div class="game-bottom">
         <span class="network-key"><i class="key-line"></i> MOMENTUM CRANKS <i class="key-dot"></i> LINKED NETWORK</span>
