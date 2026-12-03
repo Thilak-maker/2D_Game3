@@ -2,7 +2,7 @@
   "use strict";
 
   const canvas = document.getElementById("game-canvas");
-  const ctx = canvas.getContext("2d");
+  let ctx = canvas.getContext("2d");
   const menuScreen = document.getElementById("menu-screen");
   const gameScreen = document.getElementById("game-screen");
   const modalBackdrop = document.getElementById("modal-backdrop");
@@ -11,6 +11,11 @@
   const TAU = Math.PI * 2;
   const W = 1200;
   const H = 720;
+  const backgroundCanvas = document.createElement("canvas");
+  backgroundCanvas.width = W;
+  backgroundCanvas.height = H;
+  const backgroundCtx = backgroundCanvas.getContext("2d");
+  let backgroundCacheKey = "";
   const defaultTowerX = [250, 600, 950];
   const gravityStates = [
     { name: "SOUTH", arrow: "↓", angle: Math.PI / 2, x: 0, y: 1 },
@@ -854,6 +859,22 @@
 
   function drawBackground() {
     const level = levels[state.level] || levels[0];
+    const cacheKey = `${state.level}:${state.lullRemaining > 0 ? 1 : 0}`;
+    if (cacheKey !== backgroundCacheKey) {
+      const foregroundCtx = ctx;
+      ctx = backgroundCtx;
+      try {
+        ctx.clearRect(0, 0, W, H);
+        drawBackgroundScene(level);
+        backgroundCacheKey = cacheKey;
+      } finally {
+        ctx = foregroundCtx;
+      }
+    }
+    ctx.drawImage(backgroundCanvas, 0, 0, W, H);
+  }
+
+  function drawBackgroundScene(level) {
     const palette = level.theme.color;
     const gradient = ctx.createLinearGradient(0, 0, 0, H);
     gradient.addColorStop(0, state.lullRemaining > 0 ? "#283238" : palette[0]);
