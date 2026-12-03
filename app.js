@@ -377,6 +377,10 @@
       showToast("That level is still locked");
       return;
     }
+    window.clearTimeout(toastTimer);
+    toastTimer = 0;
+    toast.classList.remove("visible");
+    toast.textContent = "";
     window.clearTimeout(resultTimer);
     resultTimer = 0;
     state.level = index;
@@ -399,6 +403,13 @@
     state.gravityFromIndex = state.gravityIndex;
     state.gravityVisited = [state.gravityIndex];
     state.gravityTransition = 0;
+    state.pointerTower = -1;
+    state.dragging = false;
+    state.dragAngle = 0;
+    state.dragRotorStart = 0;
+    state.dragChanged = false;
+    state.dragSnapshot = null;
+    state.sparks = [];
     state.stableTime = 0;
     state.paused = false;
     state.completed = false;
