@@ -88,6 +88,7 @@
     lullRemaining: 0,
     lullWarning: false,
     nextLullIn: 0,
+    stallTime: 0,
     actions: 0,
     gravityIndex: 0,
     gravityFromIndex: 0,
@@ -306,6 +307,7 @@
     state.windFactor = 1;
     state.lullRemaining = 0;
     state.lullWarning = false;
+    state.stallTime = 0;
     state.actions = 0;
     state.gravityIndex = levels[index].gravityStart;
     state.gravityFromIndex = state.gravityIndex;
@@ -659,6 +661,7 @@
     if (state.challengeMode && state.challengeActions === 0) state.challengeGrace = 4;
     state.selectedTower = index;
     state.hintTower = -1;
+    if (state.lullRemaining > 0) state.stallTime = Math.max(0, state.stallTime - .85);
     const hubY = 624 - towers[index].height - 98;
     for (let spark = 0; spark < 7; spark++) {
       const angle = Math.random() * TAU;
@@ -1294,7 +1297,9 @@
     if (state.stableTime >= 3.2 && !state.completed) completeLevel();
     else if (state.challengeMode && state.challengeActions === 0 && state.challengeGrace <= 0 && !state.completed) failLevel("moves");
     const avg = towers.reduce((sum, tower) => sum + tower.gauge, 0) / towers.length;
-    if (state.lullRemaining > 1 && avg < target * .35 && !state.completed) failLevel("stall");
+    if (state.lullRemaining > 1 && avg < target * .35) state.stallTime += dt;
+    else state.stallTime = Math.max(0, state.stallTime - dt * 1.5);
+    if (state.stallTime >= 1.8 && !state.completed) failLevel("stall");
   }
 
   function completeLevel() {
@@ -1371,7 +1376,13 @@
     document.getElementById("challenge-actions").textContent = state.challengeActions;
     document.getElementById("score-value").textContent = calculateScore();
     document.getElementById("total-actions").textContent = state.actions;
-    document.getElementById("context-hint").innerHTML = state.lullWarning ? "Lull incoming.<br>Build rotor <b>momentum</b>." : state.lullRemaining > 0 ? "Wind is weak.<br>Trust the <b>crank network</b>." : "Balance every tower.<br>Watch for the <b>gust lull.</b>";
+    document.getElementById("context-hint").innerHTML = state.stallTime >= .6
+      ? "Momentum is fading.<br>Adjust a rotor to <b>recover</b>."
+      : state.lullWarning
+        ? "Lull incoming.<br>Build rotor <b>momentum</b>."
+        : state.lullRemaining > 0
+          ? "Wind is weak.<br>Trust the <b>crank network</b>."
+          : "Balance every tower.<br>Watch for the <b>gust lull.</b>";
     document.querySelectorAll(".source-row").forEach((row, index) => {
       const source = state.sourceWind[index] || 0;
       row.querySelector("[data-source-value]").textContent = `${source.toFixed(1)} m/s`;
