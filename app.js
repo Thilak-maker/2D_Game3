@@ -1526,6 +1526,7 @@
     document.getElementById("challenge-timer").textContent = `${Math.ceil(state.challengeRemaining)}s`;
     document.getElementById("challenge-actions").textContent = state.challengeActions;
     document.getElementById("score-value").textContent = calculateScore();
+    document.getElementById("best-score-value").textContent = state.bestScores[state.level] || "—";
     document.getElementById("total-actions").textContent = state.actions;
     document.getElementById("invalid-attempts").textContent = state.invalidAttempts;
     document.getElementById("context-hint").innerHTML = state.stallTime >= .6
