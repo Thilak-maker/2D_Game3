@@ -242,7 +242,7 @@
         });
       }
     } catch (error) {
-      console.warn("AEROGEAR could not read saved progress; starting a fresh expedition.", error);
+      console.warn("KINETIC ANEMOMETER could not read saved progress; starting a fresh expedition.", error);
       state.unlocked = 0;
       state.completedLevels = [];
       state.bestScores = {};
@@ -263,7 +263,7 @@
         soundOn: state.soundOn, volumes: state.volumes
       }));
     } catch (error) {
-      console.warn("AEROGEAR could not save progress.", error);
+      console.warn("KINETIC ANEMOMETER could not save progress.", error);
       showToast("Progress could not be saved on this device");
     }
   }
@@ -334,7 +334,7 @@
       if (state.audio.state === "suspended") state.audio.resume();
       return true;
     } catch (error) {
-      console.warn("AEROGEAR audio initialization failed.", error);
+      console.warn("KINETIC ANEMOMETER audio initialization failed.", error);
       return false;
     }
   }
@@ -361,7 +361,7 @@
       oscillator.start();
       oscillator.stop(state.audio.currentTime + duration);
     } catch (error) {
-      console.warn("AEROGEAR audio could not be started.", error);
+      console.warn("KINETIC ANEMOMETER audio could not be started.", error);
     }
   }
 
@@ -540,7 +540,7 @@
     } else if (kind === "pause") {
       modalContent.innerHTML = `<p class="modal-eyebrow">FIELD TEST PAUSED</p><h3 class="modal-title" id="modal-title">Take a breather.</h3><p class="modal-copy">The wind and cranks are holding their position. Resume when you’re ready.</p><div class="modal-actions"><button class="button button-primary" data-action="resume">Resume expedition <span>↗</span></button><button class="button button-quiet" data-action="undo">Undo last adjustment</button><button class="button button-quiet" data-action="restart">Restart level</button></div>`;
     } else if (kind === "credits") {
-      modalContent.innerHTML = `<p class="modal-eyebrow">AEROGEAR // WINDWORKS</p><h3 class="modal-title" id="modal-title">Built for curious minds.</h3><p class="modal-copy">A small mechanical puzzle about wind, momentum, and changing perspective. Designed and developed as an original browser game.</p><ul class="modal-list"><li><b>Field engineering:</b> Rotor tuning, shared crank networks, and quarter-turn gravity.</li><li><b>Workshop tools:</b> Canvas, vanilla JavaScript, and Web Audio.</li></ul>`;
+      modalContent.innerHTML = `<p class="modal-eyebrow">KINETIC ANEMOMETER</p><h3 class="modal-title" id="modal-title">Built for curious minds.</h3><p class="modal-copy">A small mechanical puzzle about wind, momentum, and changing perspective. Designed and developed as an original browser game.</p><ul class="modal-list"><li><b>Field engineering:</b> Rotor tuning, shared crank networks, and quarter-turn gravity.</li><li><b>Workshop tools:</b> Canvas, vanilla JavaScript, and Web Audio.</li></ul>`;
     } else if (kind === "settings") {
       modalContent.innerHTML = `<p class="modal-eyebrow">WORKSHOP SETTINGS</p><h3 class="modal-title" id="modal-title">Set the mood.</h3><p class="modal-copy">Audio is synthesized locally in your browser. You can tune each part of the sound mix.</p><div class="settings-controls"><label class="settings-row"><span>MASTER</span><input type="range" min="0" max="1" step=".01" value="${state.volumes.master}" data-volume="master"><output>${Math.round(state.volumes.master * 100)}%</output></label><label class="settings-row"><span>AMBIENCE</span><input type="range" min="0" max="1" step=".01" value="${state.volumes.music}" data-volume="music"><output>${Math.round(state.volumes.music * 100)}%</output></label><label class="settings-row"><span>EFFECTS</span><input type="range" min="0" max="1" step=".01" value="${state.volumes.effects}" data-volume="effects"><output>${Math.round(state.volumes.effects * 100)}%</output></label></div><div class="modal-actions"><button class="button button-primary" data-action="toggle-sound">${state.soundOn ? "Mute audio" : "Enable audio"} <span>♫</span></button><button class="button button-quiet" data-action="close-modal">Done</button></div>`;
     } else if (kind === "won") {
