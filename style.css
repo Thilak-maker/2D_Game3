@@ -164,7 +164,10 @@ h2 { font-size: clamp(22px, 2.4vw, 30px); letter-spacing: -.04em; margin: 0; fon
 .modal-stat span { display: block; color: #819087; font: 8px "DM Mono", monospace; margin-top: 4px; }
 .modal-stars { display: flex; gap: 4px; color: #52605a; font-size: 22px; margin: 12px 0; }
 .modal-stars .earned { color: var(--gold); text-shadow: 0 0 10px rgba(239,197,121,.3); }
-.world-heading { margin: 16px 0 7px; color: var(--mint); font: 9px "DM Mono", monospace; letter-spacing: .12em; }
+.world-heading { display: flex; justify-content: space-between; gap: 8px; margin: 16px 0 7px; color: var(--mint); font: 9px "DM Mono", monospace; letter-spacing: .12em; }
+.world-heading span:last-child { color: #78877f; font-size: 7px; white-space: nowrap; }
+.world-progress { height: 3px; margin-bottom: 8px; background: #354246; overflow: hidden; }
+.world-progress i { display: block; height: 100%; background: var(--mint); transition: width .25s; }
 .level-choice .level-name { display: flex; align-items: center; gap: 8px; }
 .level-choice .level-stars { color: var(--gold); white-space: nowrap; }
 .level-record { display: grid; justify-items: end; gap: 3px; }
