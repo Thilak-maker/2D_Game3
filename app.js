@@ -1566,6 +1566,8 @@
         ? "Lull incoming.<br>Build rotor <b>momentum</b>."
         : state.lullRemaining > 0
           ? "Wind is weak.<br>Trust the <b>crank network</b>."
+          : recoveringGust
+            ? "Gust recovering.<br>Fine-tune as <b>wind returns</b>."
           : "Balance every tower.<br>Watch for the <b>gust lull.</b>";
     document.querySelectorAll(".source-row").forEach((row, index) => {
       const source = state.sourceWind[index] || 0;
