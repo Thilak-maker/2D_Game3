@@ -83,6 +83,72 @@
     { name: "OLD MERIDIAN", angle: 2.12, rotorSpeed: 0, gauge: 0, spin: .1, height: 338, color: "#cf9c5d" },
     { name: "SKYFOUNDRY", angle: 2.12, rotorSpeed: 0, gauge: 0, spin: .1, height: 305, color: "#a97447" }
   ];
+  function validateCampaign() {
+    const towerCount = towers.length;
+    const expectedLevelCount = levelNames.reduce((count, names) => count + names.length, 0);
+    if (levels.length !== expectedLevelCount) {
+      throw new Error(`Campaign has ${levels.length} levels; expected ${expectedLevelCount}.`);
+    }
+    levels.forEach((level, index) => {
+      const invalid = field => {
+        throw new Error(`Invalid campaign configuration in level ${index + 1}: ${field}.`);
+      };
+      const towerFields = [
+        ["source scales", level.sourceScales, value => value > 0],
+        ["crosswinds", level.crosswinds, () => true],
+        ["tower positions", level.positions, value => value >= 0 && value <= W],
+        ["rotor sizes", level.rotorSizes, value => value > 0],
+        ["bearing resistance", level.resistance, value => value > 0]
+      ];
+      towerFields.forEach(([name, values, isValid]) => {
+        if (!Array.isArray(values) || values.length !== towerCount || !values.every(value => Number.isFinite(value) && isValid(value))) {
+          invalid(name);
+        }
+      });
+      if (!Number.isFinite(level.wind) || level.wind <= 0 ||
+          !Number.isFinite(level.ratio) || level.ratio <= 0 || level.ratio >= 1 ||
+          !Number.isFinite(level.lullAt) || level.lullAt <= 0 ||
+          !Number.isFinite(level.lullDuration) || level.lullDuration <= 0 ||
+          !Number.isFinite(level.recoveryDuration) || level.recoveryDuration <= 0 ||
+          !Number.isFinite(level.lullSeverity) || level.lullSeverity <= 0 || level.lullSeverity >= 1 ||
+          !Number.isInteger(level.gravityStart) || level.gravityStart < 0 || level.gravityStart >= gravityStates.length ||
+          !Number.isFinite(level.challengeSeconds) || level.challengeSeconds <= 0 ||
+          !Number.isInteger(level.challengeMoves) || level.challengeMoves <= 0) {
+        invalid("wind, objective, gravity, or challenge settings");
+      }
+      if (level.sourceScales.some(scale => {
+        const targetFacing = (level.ratio / scale - .3 + .015) / .7;
+        return targetFacing < .025 || targetFacing > .975;
+      })) {
+        invalid("an unreachable tower target");
+      }
+      const adjacency = towers.map(() => []);
+      if (!Array.isArray(level.connections)) invalid("tower connections");
+      level.connections.forEach(connection => {
+        if (!Array.isArray(connection) || connection.length !== 3) invalid("tower connection");
+        const [from, to, strength] = connection;
+        if (!Number.isInteger(from) || from < 0 || from >= towerCount ||
+            !Number.isInteger(to) || to < 0 || to >= towerCount || from === to ||
+            !Number.isFinite(strength) || strength <= 0 || strength > 1) {
+          invalid("tower connection");
+        }
+        adjacency[from].push(to);
+        adjacency[to].push(from);
+      });
+      const visited = new Set([0]);
+      const pending = [0];
+      while (pending.length) {
+        adjacency[pending.pop()].forEach(neighbor => {
+          if (!visited.has(neighbor)) {
+            visited.add(neighbor);
+            pending.push(neighbor);
+          }
+        });
+      }
+      if (visited.size !== towerCount) invalid("disconnected tower network");
+    });
+  }
+  validateCampaign();
   const state = {
     scene: "menu",
     level: 0,
