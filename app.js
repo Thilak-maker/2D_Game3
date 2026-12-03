@@ -709,6 +709,26 @@
     if (event.target === modalBackdrop && !state.paused) dismissModal();
   });
   document.addEventListener("keydown", event => {
+    if (document.activeElement === canvas && state.scene === "game" && !state.paused &&
+        modalBackdrop.classList.contains("is-hidden") && !event.altKey && !event.ctrlKey && !event.metaKey) {
+      if (["1", "2", "3"].includes(event.key)) {
+        state.selectedTower = Number(event.key) - 1;
+        state.hintTower = -1;
+        draw();
+        showToast(`ROTOR ${String(state.selectedTower + 1).padStart(2, "0")} SELECTED · USE ←/→`);
+        event.preventDefault();
+      } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        if (state.selectedTower < 0) {
+          showToast("SELECT A ROTOR WITH 1, 2 OR 3");
+          return;
+        }
+        const adjustment = event.key === "ArrowRight" ? .14 : -.14;
+        if (!validAdjustment(state.selectedTower, towers[state.selectedTower].angle + adjustment)) {
+          showToast("ROTOR ADJUSTMENT REJECTED · NOT COUNTED");
+        }
+      }
+    }
     if (event.key === "Escape" && !modalBackdrop.classList.contains("is-hidden")) {
       dismissModal();
     } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z" && state.scene === "game") {
