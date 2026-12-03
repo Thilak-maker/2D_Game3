@@ -485,6 +485,13 @@
     return `${String(Math.floor(whole / 60)).padStart(2, "0")}:${String(whole % 60).padStart(2, "0")}`;
   }
 
+  function calculateScore() {
+    const challengePenalty = state.challengeMode
+      ? (levels[state.level].challengeSeconds - state.challengeRemaining) * .6
+      : 0;
+    return Math.max(100, Math.round(1400 - state.actions * 52 - state.runTime * 2.4 - challengePenalty));
+  }
+
   function handleAction(action, target) {
     if (action === "home") {
       state.paused = false;
@@ -1275,7 +1282,7 @@
   function completeLevel() {
     state.completed = true;
     state.paused = true;
-    state.score = Math.max(100, Math.round(1400 - state.actions * 52 - state.runTime * 2.4 - (state.challengeMode ? (levels[state.level].challengeSeconds - state.challengeRemaining) * .6 : 0)));
+    state.score = calculateScore();
     state.unlocked = Math.max(state.unlocked, Math.min(levels.length - 1, state.level + 1));
     state.lastLevel = Math.min(state.unlocked, state.level + 1);
     if (!state.completedLevels.includes(state.level)) state.completedLevels.push(state.level);
@@ -1344,6 +1351,8 @@
     document.getElementById("network-status").textContent = state.lullRemaining > 0 ? "CRANKS UNDER LOAD" : "NETWORK LIVE";
     document.getElementById("challenge-timer").textContent = `${Math.ceil(state.challengeRemaining)}s`;
     document.getElementById("challenge-actions").textContent = state.challengeActions;
+    document.getElementById("score-value").textContent = calculateScore();
+    document.getElementById("total-actions").textContent = state.actions;
     document.getElementById("context-hint").innerHTML = state.lullWarning ? "Lull incoming.<br>Build rotor <b>momentum</b>." : state.lullRemaining > 0 ? "Wind is weak.<br>Trust the <b>crank network</b>." : "Balance every tower.<br>Watch for the <b>gust lull.</b>";
     document.querySelectorAll(".source-row").forEach((row, index) => {
       const source = state.sourceWind[index] || 0;

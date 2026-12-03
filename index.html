@@ -103,7 +103,12 @@
       </div>
       <div class="game-actions">
         <button class="tool-button" data-action="undo" title="Undo last rotor adjustment (Ctrl+Z)">↶ <span>UNDO</span></button>
+        <button class="tool-button" data-action="restart" title="Restart the current level">↻ <span>RESTART</span></button>
         <button class="tool-button" data-action="hint">✧ <span>HINT</span></button>
+        <div class="run-stat-readouts" aria-label="Run statistics">
+          <span>SCORE <strong id="score-value">0</strong></span>
+          <span>ADJUSTMENTS <strong id="total-actions">0</strong></span>
+        </div>
         <span class="challenge-readout is-hidden" id="challenge-readout">CHALLENGE <b id="challenge-timer">90s</b><i>·</i><b id="challenge-actions">12</b> MOVES LEFT</span>
         <span id="run-hint">Select a rotor to reveal a tuning hint.</span>
       </div>
