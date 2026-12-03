@@ -135,6 +135,7 @@
     gravityTransition: 0
   };
   let toastTimer = 0;
+  let resultTimer = 0;
   let resizeObserver;
 
   function loadProgress() {
@@ -200,6 +201,15 @@
     toast.classList.add("visible");
     window.clearTimeout(toastTimer);
     toastTimer = window.setTimeout(() => toast.classList.remove("visible"), 2100);
+  }
+
+  function scheduleResultModal(kind, delay) {
+    window.clearTimeout(resultTimer);
+    resultTimer = window.setTimeout(() => {
+      resultTimer = 0;
+      const expectedFailure = kind === "failed" ? Boolean(state.failureReason) : !state.failureReason;
+      if (state.scene === "game" && state.completed && expectedFailure) openModal(kind);
+    }, delay);
   }
 
   function ensureAudio() {
@@ -296,6 +306,8 @@
       showToast("That level is still locked");
       return;
     }
+    window.clearTimeout(resultTimer);
+    resultTimer = 0;
     state.level = index;
     state.lastLevel = index;
     state.challengeMode = challenge;
@@ -319,6 +331,7 @@
     state.stableTime = 0;
     state.paused = false;
     state.completed = false;
+    state.failureReason = "";
     state.score = 0;
     state.undoStack = [];
     state.hintTower = -1;
@@ -1352,7 +1365,7 @@
     if (worlds.every((_, worldIndex) => state.completedLevels.some(index => levels[index].worldIndex === worldIndex))) awardAchievement("world-walker");
     saveProgress();
     audioBeep(740, .32);
-    window.setTimeout(() => openModal("won"), 300);
+    scheduleResultModal("won", 300);
   }
 
   function awardAchievement(id) {
@@ -1367,7 +1380,7 @@
     state.completed = true;
     state.paused = true;
     state.failureReason = reason;
-    window.setTimeout(() => openModal("failed"), 250);
+    scheduleResultModal("failed", 250);
   }
 
   function updateHud(force = false) {
