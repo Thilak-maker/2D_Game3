@@ -1276,7 +1276,7 @@
       }
       if (state.challengeActions === 0) state.challengeGrace = Math.max(0, state.challengeGrace - dt);
     }
-    state.gravityTransition = Math.max(0, state.gravityTransition - dt * 1.8);
+    state.gravityTransition = Math.max(0, state.gravityTransition - dt);
     const cycle = Math.sin(state.elapsed * .54) * .035 + Math.sin(state.elapsed * .19 + .8) * .025;
     state.windDirection = Math.sin(state.elapsed * .11) * level.directionSwing;
     const lullCycle = level.lullAt + level.lullDuration + level.recoveryDuration;
