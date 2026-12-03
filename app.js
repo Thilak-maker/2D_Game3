@@ -90,6 +90,7 @@
     nextLullIn: 0,
     actions: 0,
     gravityIndex: 0,
+    gravityFromIndex: 0,
     sourceWind: [0, 0, 0],
     stableTime: 0,
     paused: false,
@@ -307,6 +308,7 @@
     state.lullWarning = false;
     state.actions = 0;
     state.gravityIndex = levels[index].gravityStart;
+    state.gravityFromIndex = state.gravityIndex;
     state.gravityVisited = [state.gravityIndex];
     state.gravityTransition = 0;
     state.stableTime = 0;
@@ -364,6 +366,7 @@
       angles: towers.map(tower => tower.angle),
       actions: state.actions,
       gravityIndex: state.gravityIndex,
+      gravityFromIndex: state.gravityFromIndex,
       gravityVisited: state.gravityVisited.slice(),
       stableTime: state.stableTime,
       challengeActions: state.challengeActions,
@@ -393,6 +396,7 @@
     towers.forEach((tower, index) => { tower.angle = snapshot.angles[index]; });
     state.actions = snapshot.actions;
     state.gravityIndex = snapshot.gravityIndex;
+    state.gravityFromIndex = snapshot.gravityIndex;
     state.gravityVisited = snapshot.gravityVisited.slice();
     state.stableTime = snapshot.stableTime;
     state.challengeActions = snapshot.challengeActions;
@@ -670,6 +674,7 @@
     audioBeep(260 + index * 75, .055, "triangle");
     showToast(`ROTOR ${String(index + 1).padStart(2, "0")} · ${Math.round(toDegrees(towers[index].angle))}°`);
     if (state.actions % 5 === 0) {
+      state.gravityFromIndex = state.gravityIndex;
       state.gravityIndex = (state.gravityIndex + 1) % gravityStates.length;
       state.gravityVisited = [...new Set([...state.gravityVisited, state.gravityIndex])];
       state.stableTime = 0;
@@ -713,6 +718,15 @@
 
   function toDegrees(angle) {
     return ((angle * 180 / Math.PI % 360) + 360) % 360;
+  }
+
+  function currentGravityAngle() {
+    const from = gravityStates[state.gravityFromIndex].angle;
+    const to = gravityStates[state.gravityIndex].angle;
+    const progress = Math.max(0, Math.min(1, 1 - state.gravityTransition / .72));
+    const eased = progress * progress * (3 - 2 * progress);
+    const difference = Math.atan2(Math.sin(to - from), Math.cos(to - from));
+    return from + difference * eased;
   }
 
   function pointerPoint(event) {
@@ -1020,7 +1034,7 @@
     ctx.textAlign = "left";
 
     // Counterweight and momentum crank visibly animate with rotor spin.
-    const crankAngle = state.elapsed * (.4 + tower.rotorSpeed * .3) * (index % 2 ? -1 : 1);
+    const crankAngle = currentGravityAngle() + state.elapsed * (.4 + tower.rotorSpeed * .3) * (index % 2 ? -1 : 1);
     const crankX = index < 2 ? 55 : -55;
     const crankY = topY + 88;
     ctx.strokeStyle = "rgba(206,151,84,.8)";
@@ -1039,16 +1053,16 @@
     ctx.arc(crankX + Math.cos(crankAngle) * 23, crankY + Math.sin(crankAngle) * 23, 6, 0, TAU);
     ctx.fill();
 
-    const gravity = gravityStates[state.gravityIndex];
+    const gravityAngle = currentGravityAngle();
     ctx.strokeStyle = "rgba(228,193,131,.58)";
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(0, topY + 45);
-    ctx.lineTo(gravity.x * 17, topY + 45 + gravity.y * 22);
+    ctx.lineTo(Math.cos(gravityAngle) * 17, topY + 45 + Math.sin(gravityAngle) * 22);
     ctx.stroke();
     ctx.fillStyle = "#d1a063";
     ctx.beginPath();
-    ctx.arc(gravity.x * 17, topY + 45 + gravity.y * 22, 5, 0, TAU);
+    ctx.arc(Math.cos(gravityAngle) * 17, topY + 45 + Math.sin(gravityAngle) * 22, 5, 0, TAU);
     ctx.fill();
 
     // Rotor hub and three adjustable cups.
@@ -1146,6 +1160,7 @@
 
   function drawGravity() {
     const gravity = gravityStates[state.gravityIndex];
+    const gravityAngle = currentGravityAngle();
     ctx.save();
     ctx.translate(1110, 555);
     if (state.gravityTransition > 0) {
@@ -1164,7 +1179,10 @@
     ctx.font = "24px sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
+    ctx.save();
+    ctx.rotate(gravityAngle - gravity.angle);
     ctx.fillText(gravity.arrow, 0, 0);
+    ctx.restore();
     ctx.textBaseline = "alphabetic";
     ctx.font = "8px monospace";
     ctx.fillStyle = "rgba(233,196,130,.55)";
@@ -1217,7 +1235,7 @@
     }
     state.wind = level.wind * state.windFactor;
     if (cyclePosition > level.lullAt + level.lullDuration) state.lullSurvived = true;
-    const gravity = gravityStates[state.gravityIndex];
+    const gravityAngle = currentGravityAngle();
     const rates = [];
     towers.forEach((tower, index) => {
       const localDirection = state.windDirection + tower.crosswind + Math.sin(state.elapsed * .31 + index * 1.7) * level.directionSwing * .2;
@@ -1225,7 +1243,7 @@
       const localIntensity = state.windFactor * tower.sourceScale * sourcePulse;
       state.sourceWind[index] = level.wind * localIntensity;
       const facing = (1 + Math.cos(tower.angle - localDirection)) / 2;
-      const gravityLoad = Math.abs(Math.sin(tower.angle - gravity.angle)) * (.025 + .012 * tower.resistance);
+      const gravityLoad = Math.abs(Math.sin(tower.angle - gravityAngle)) * (.025 + .012 * tower.resistance);
       const drive = Math.max(.12, .3 + .7 * facing - gravityLoad);
       const targetSpin = drive * localIntensity / tower.resistance;
       const response = 1 - Math.exp(-dt * (state.lullRemaining > 0 ? .56 : 1.05) / tower.resistance);
