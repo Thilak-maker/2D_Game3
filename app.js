@@ -815,7 +815,10 @@
     if (state.dragging && state.pointerTower >= 0) {
       const index = state.pointerTower;
       const difference = Math.atan2(Math.sin(towers[index].angle - state.dragRotorStart), Math.cos(towers[index].angle - state.dragRotorStart));
-      if (Math.abs(difference) >= .045) {
+      if (event.type !== "pointerup") {
+        towers[index].angle = state.dragRotorStart;
+        if (Math.abs(difference) >= .045) showToast("ROTOR ADJUSTMENT CANCELLED · NOT COUNTED");
+      } else if (Math.abs(difference) >= .045) {
         if (!recordValidAction(index, state.dragSnapshot)) towers[index].angle = state.dragRotorStart;
       } else {
         towers[index].angle = state.dragRotorStart;
