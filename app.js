@@ -1208,6 +1208,16 @@
     drawGravity();
   }
 
+  function mechanismsReadyForCompletion() {
+    return towers.every(tower =>
+      Number.isFinite(tower.angle) &&
+      Number.isFinite(tower.spin) &&
+      tower.spin >= .2 &&
+      Number.isFinite(tower.crankPhase) &&
+      Number.isFinite(tower.rotorPhase)
+    );
+  }
+
   function updatePhysics(dt) {
     const level = levels[state.level];
     state.elapsed += dt;
@@ -1297,7 +1307,9 @@
     }
     const target = level.wind * level.ratio;
     const inBand = towers.every(tower => Math.abs(tower.gauge - target) <= .34);
-    if (inBand && state.lullRemaining === 0 && state.windFactor > .94) state.stableTime += dt;
+    const completionReady = inBand && mechanismsReadyForCompletion() &&
+      state.lullRemaining === 0 && state.windFactor > .94 && !state.failureReason;
+    if (completionReady) state.stableTime += dt;
     else state.stableTime = Math.max(0, state.stableTime - dt * .75);
     if (state.stableTime >= 3.2 && !state.completed) completeLevel();
     else if (state.challengeMode && state.challengeActions === 0 && state.challengeGrace <= 0 && !state.completed) failLevel("moves");
@@ -1308,6 +1320,9 @@
   }
 
   function completeLevel() {
+    if (state.completed || state.failureReason || state.stableTime < 3.2 ||
+        state.lullRemaining > 0 || state.windFactor <= .94 || !mechanismsReadyForCompletion() ||
+        !towers.every(tower => Math.abs(tower.gauge - levels[state.level].wind * levels[state.level].ratio) <= .34)) return;
     state.completed = true;
     state.paused = true;
     state.score = calculateScore();
