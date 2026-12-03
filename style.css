@@ -98,6 +98,9 @@ h2 { font-size: clamp(22px, 2.4vw, 30px); letter-spacing: -.04em; margin: 0; fon
 .gauge-track { height: 5px; position: relative; background: #354246; }
 .gauge-track i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #9f744b, var(--gold)); transition: width .18s; }
 .gauge-track b { position: absolute; top: -3px; height: 11px; left: 60%; width: 1px; background: var(--mint); opacity: .9; }
+.momentum-line { display: flex; align-items: center; gap: 7px; margin-top: 6px; color: #78877f; font: 7px "DM Mono", monospace; letter-spacing: .06em; }
+.momentum-track { flex: 1; height: 3px; background: #354246; overflow: hidden; }
+.momentum-track i { display: block; width: 0; height: 100%; background: linear-gradient(90deg, var(--copper), var(--mint)); transition: width .2s; }
 .target-line { border-top: 1px solid rgba(218, 183, 118, .12); margin-top: 14px; padding-top: 10px; display: flex; justify-content: space-between; color: #8c9890; font-size: 8px; }
 .target-line strong { color: var(--mint); font-weight: 500; font-size: 9px; }
 .gravity-card { padding-bottom: 12px; }

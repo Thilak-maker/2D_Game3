@@ -1362,6 +1362,11 @@
       row.querySelector(".gauge-value").textContent = tower.gauge.toFixed(1);
       row.querySelector(".gauge-track i").style.width = `${Math.min(100, tower.gauge / (level.wind * 1.15) * 100)}%`;
       row.querySelector(".gauge-track b").style.left = `${Math.min(98, level.ratio / 1.15 * 100)}%`;
+      const momentum = Math.round(Math.max(0, Math.min(1, tower.spin / 1.1)) * 100);
+      const momentumMeter = row.querySelector(".momentum-track");
+      momentumMeter.setAttribute("aria-valuenow", String(momentum));
+      momentumMeter.setAttribute("aria-valuetext", `${momentum}% rotor momentum`);
+      momentumMeter.querySelector("i").style.width = `${momentum}%`;
       row.classList.toggle("is-balanced", Math.abs(tower.gauge - level.wind * level.ratio) <= .34);
     });
     document.getElementById("gravity-direction").textContent = gravity.arrow;
