@@ -1416,16 +1416,20 @@
     document.getElementById("wind-meter-fill").style.width = `${Math.max(4, Math.min(100, state.wind / 7 * 100))}%`;
     document.getElementById("wind-direction").textContent = `→ ${Math.round(state.windDirection * 180 / Math.PI) >= 0 ? "E" : "W"}`;
     const condition = document.getElementById("wind-condition");
+    const lullCycle = level.lullAt + level.lullDuration + level.recoveryDuration;
+    const cyclePosition = state.elapsed % lullCycle;
+    const recoveringGust = cyclePosition >= level.lullAt + level.lullDuration && state.windFactor < .995;
     if (state.lullRemaining > 0) {
       condition.textContent = "GUST LULL";
-      condition.classList.add("warn-text");
     } else if (state.lullWarning) {
       condition.textContent = "LULL APPROACHING";
-      condition.classList.add("warn-text");
+    } else if (recoveringGust) {
+      condition.textContent = "RECOVERING GUST";
     } else {
       condition.textContent = state.windFactor > 1.015 ? "FRESH GUST" : "STEADY BREEZE";
-      condition.classList.remove("warn-text");
     }
+    condition.classList.toggle("warn-text", state.lullRemaining > 0 || state.lullWarning);
+    condition.classList.toggle("recover-text", recoveringGust && state.lullRemaining === 0 && !state.lullWarning);
     towers.forEach((tower, index) => {
       const row = document.querySelector(`[data-gauge="${index}"]`);
       row.querySelector(".gauge-value").textContent = tower.gauge.toFixed(1);
