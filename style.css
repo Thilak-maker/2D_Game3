@@ -68,6 +68,7 @@ h1 em { font-family: "Playfair Display", serif; font-weight: 600; color: var(--g
 .game-screen { width: min(1450px, 100%); margin: 0 auto; padding: 34px clamp(20px, 4vw, 58px) 25px; }
 .game-heading { display: flex; justify-content: space-between; align-items: center; margin: 0 0 23px; }
 .game-heading .eyebrow { margin-bottom: 7px; font-size: 9px; }
+.difficulty-badge { color: var(--gold); font-size: 8px; }
 h2 { font-size: clamp(22px, 2.4vw, 30px); letter-spacing: -.04em; margin: 0; font-weight: 500; }
 .heading-tools { display: flex; gap: 15px; align-items: center; }
 .network-pill { border: 1px solid rgba(134, 195, 167, .21); padding: 8px 11px; display: flex; gap: 8px; align-items: center; color: #93bea7; font: 9px "DM Mono", monospace; letter-spacing: .1em; }
@@ -169,6 +170,8 @@ h2 { font-size: clamp(22px, 2.4vw, 30px); letter-spacing: -.04em; margin: 0; fon
 .world-progress { height: 3px; margin-bottom: 8px; background: #354246; overflow: hidden; }
 .world-progress i { display: block; height: 100%; background: var(--mint); transition: width .25s; }
 .level-choice .level-name { display: flex; align-items: center; gap: 8px; }
+.level-choice .difficulty-tag { border: 1px solid rgba(134, 195, 167, .22); padding: 3px 5px; color: var(--mint); font-size: 6px; white-space: nowrap; }
+.level-choice .difficulty-tag:not(:empty) { letter-spacing: .04em; }
 .level-choice .level-stars { color: var(--gold); white-space: nowrap; }
 .level-record { display: grid; justify-items: end; gap: 3px; }
 .level-record small { color: #728078; font: 7px "DM Mono", monospace; letter-spacing: .06em; }

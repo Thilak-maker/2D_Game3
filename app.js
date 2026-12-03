@@ -57,6 +57,7 @@
     ][index];
     return {
       name, subtitle: levelSubtitles[worldIndex][withinWorld], worldIndex,
+      difficulty: index < 5 ? "BEGINNER" : index < 10 ? "INTERMEDIATE" : "ADVANCED",
       wind, ratio: ratios[index], lullAt: index < 3 ? 17 + withinWorld * 4 : 24 + withinWorld * 4,
       lullDuration: index % 3 === 1 ? 4 : 6 + (worldIndex > 1 ? 1 : 0),
       recoveryDuration: 12 + withinWorld * 2, lullSeverity: index > 5 ? .43 : .5,
@@ -345,6 +346,7 @@
       speed: 15 + (i % 7) * 7
     }));
     document.getElementById("level-number").textContent = String(index + 1).padStart(2, "0");
+    document.getElementById("level-difficulty").textContent = levels[index].difficulty;
     document.getElementById("level-title").textContent = levels[index].name;
     document.getElementById("level-subtitle").textContent = levels[index].subtitle;
     document.querySelector(".edition").textContent = `${levels[index].theme.name} // FIELD TEST ${String(index + 1).padStart(2, "0")}`;
@@ -434,7 +436,7 @@
       modalContent.innerHTML = `<p class="modal-eyebrow">EXPEDITION MAP · ${state.completedLevels.length}/${levels.length} CLEARED</p><h3 class="modal-title" id="modal-title">Choose a route.</h3><p class="modal-copy">Five mechanical worlds. Fifteen hand-configured field tests. Earn up to three stars on each route.</p><div class="level-list">${worlds.map((world, worldIndex) => `
         <div class="world-heading"><span>${world.name}</span><span>${state.completedLevels.filter(index => levels[index].worldIndex === worldIndex).length}/3 CLEARED</span></div><div class="world-progress" role="progressbar" aria-label="${world.name} campaign progress" aria-valuemin="0" aria-valuemax="3" aria-valuenow="${state.completedLevels.filter(index => levels[index].worldIndex === worldIndex).length}"><i style="width:${state.completedLevels.filter(index => levels[index].worldIndex === worldIndex).length / 3 * 100}%"></i></div>${levels.map((level, index) => ({ level, index })).filter(item => item.level.worldIndex === worldIndex).map(({ level, index }) => `
           <button class="level-choice" data-action="level" data-level="${index}" ${index > state.unlocked ? "disabled" : ""}>
-            <strong class="level-name"><span class="tower-chip">${String(index + 1).padStart(2, "0")}</span> ${level.name}</strong>
+            <strong class="level-name"><span class="tower-chip">${String(index + 1).padStart(2, "0")}</span> ${level.name}<span class="difficulty-tag">${level.difficulty}</span></strong>
             <span class="level-record"><span class="level-stars">${"★".repeat(state.levelStars[index] || 0)}${"☆".repeat(3 - (state.levelStars[index] || 0))}</span><small>${state.bestScores[index] ? `BEST ${state.bestScores[index]}` : index <= state.unlocked ? "NEW FIELD" : "LOCKED"}</small></span>
           </button>`).join("")}`).join("")}</div>`;
     } else if (kind === "pause") {
