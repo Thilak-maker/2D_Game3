@@ -91,6 +91,7 @@
     nextLullIn: 0,
     stallTime: 0,
     actions: 0,
+    invalidAttempts: 0,
     gravityIndex: 0,
     gravityFromIndex: 0,
     sourceWind: [0, 0, 0],
@@ -310,6 +311,7 @@
     state.lullWarning = false;
     state.stallTime = 0;
     state.actions = 0;
+    state.invalidAttempts = 0;
     state.gravityIndex = levels[index].gravityStart;
     state.gravityFromIndex = state.gravityIndex;
     state.gravityVisited = [state.gravityIndex];
@@ -449,7 +451,7 @@
       const next = state.level + 1;
       const stars = state.levelStars[state.level] || 1;
       const unlockedAchievements = achievementDefinitions.filter(item => state.achievements.includes(item.id));
-      modalContent.innerHTML = `<p class="modal-eyebrow">NETWORK EQUALIZED // FIELD TEST CLEARED</p><h3 class="modal-title" id="modal-title">The gears agree.</h3><p class="modal-copy">All three towers held the shared target through a steady tuning window. The old network is singing again.</p><div class="modal-stars" aria-label="${stars} of 3 stars">${[0, 1, 2].map(i => `<span class="${i < stars ? "earned" : ""}">★</span>`).join("")}</div><div class="modal-stat"><div><strong>${state.actions}</strong><span>VALID ADJUSTMENTS</span></div><div><strong>${formatTime(state.runTime)}</strong><span>FIELD TIME</span></div><div><strong>${state.score}</strong><span>FIELD SCORE</span></div></div>${unlockedAchievements.length ? `<p class="modal-copy">Achievement unlocked: <b>${unlockedAchievements.map(item => item.name).join(", ")}</b></p>` : ""}<div class="modal-actions"><button class="button button-primary" data-action="${next < levels.length && !state.challengeMode ? "next-level" : "levels"}">${next < levels.length && !state.challengeMode ? "Next field test" : "Expedition map"} <span>↗</span></button><button class="button button-quiet" data-action="replay">Replay this level</button><button class="button button-quiet" data-action="achievements">Achievements</button></div>`;
+      modalContent.innerHTML = `<p class="modal-eyebrow">NETWORK EQUALIZED // FIELD TEST CLEARED</p><h3 class="modal-title" id="modal-title">The gears agree.</h3><p class="modal-copy">All three towers held the shared target through a steady tuning window. The old network is singing again.</p><div class="modal-stars" aria-label="${stars} of 3 stars">${[0, 1, 2].map(i => `<span class="${i < stars ? "earned" : ""}">★</span>`).join("")}</div><div class="modal-stat"><div><strong>${state.actions}</strong><span>VALID ADJUSTMENTS</span></div><div><strong>${state.invalidAttempts}</strong><span>MISSED TURNS</span></div><div><strong>${formatTime(state.runTime)}</strong><span>FIELD TIME</span></div><div><strong>${state.score}</strong><span>FIELD SCORE</span></div></div>${unlockedAchievements.length ? `<p class="modal-copy">Achievement unlocked: <b>${unlockedAchievements.map(item => item.name).join(", ")}</b></p>` : ""}<div class="modal-actions"><button class="button button-primary" data-action="${next < levels.length && !state.challengeMode ? "next-level" : "levels"}">${next < levels.length && !state.challengeMode ? "Next field test" : "Expedition map"} <span>↗</span></button><button class="button button-quiet" data-action="replay">Replay this level</button><button class="button button-quiet" data-action="achievements">Achievements</button></div>`;
     } else if (kind === "failed") {
       const failure = state.failureReason === "time"
         ? ["CHALLENGE CLOCK EXPIRED", "Time ran out.", "The challenge timer reached zero before the network stabilized. Try a cleaner sequence of rotor adjustments."]
@@ -497,7 +499,7 @@
     const challengePenalty = state.challengeMode
       ? (levels[state.level].challengeSeconds - state.challengeRemaining) * .6
       : 0;
-    return Math.max(100, Math.round(1400 - state.actions * 52 - state.runTime * 2.4 - challengePenalty));
+    return Math.max(100, Math.round(1400 - state.actions * 52 - state.invalidAttempts * 12 - state.runTime * 2.4 - challengePenalty));
   }
 
   function handleAction(action, target) {
@@ -791,7 +793,7 @@
       if (!state.dragChanged) towers[index].angle = state.dragRotorStart + total;
     }
   });
-  function endDrag() {
+  function endDrag(event) {
     if (state.dragging && state.pointerTower >= 0) {
       const index = state.pointerTower;
       const difference = Math.atan2(Math.sin(towers[index].angle - state.dragRotorStart), Math.cos(towers[index].angle - state.dragRotorStart));
@@ -799,6 +801,11 @@
         if (!recordValidAction(index, state.dragSnapshot)) towers[index].angle = state.dragRotorStart;
       } else {
         towers[index].angle = state.dragRotorStart;
+        if (event.type === "pointerup" && Math.abs(difference) >= .001) {
+          state.invalidAttempts += 1;
+          updateHud(true);
+          showToast("ROTOR TURN TOO SMALL · NOT COUNTED");
+        }
       }
     }
     state.dragging = false;
@@ -1407,6 +1414,7 @@
     document.getElementById("challenge-actions").textContent = state.challengeActions;
     document.getElementById("score-value").textContent = calculateScore();
     document.getElementById("total-actions").textContent = state.actions;
+    document.getElementById("invalid-attempts").textContent = state.invalidAttempts;
     document.getElementById("context-hint").innerHTML = state.stallTime >= .6
       ? "Momentum is fading.<br>Adjust a rotor to <b>recover</b>."
       : state.lullWarning
