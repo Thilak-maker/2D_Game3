@@ -132,13 +132,13 @@
             !Number.isFinite(strength) || strength <= 0 || strength > 1) {
           invalid("tower connection");
         }
-        adjacency[from].push(to);
-        adjacency[to].push(from);
+        adjacency[from].push([to, strength]);
+        adjacency[to].push([from, strength]);
       });
       const visited = new Set([0]);
       const pending = [0];
       while (pending.length) {
-        adjacency[pending.pop()].forEach(neighbor => {
+        adjacency[pending.pop()].forEach(([neighbor]) => {
           if (!visited.has(neighbor)) {
             visited.add(neighbor);
             pending.push(neighbor);
@@ -146,6 +146,7 @@
         });
       }
       if (visited.size !== towerCount) invalid("disconnected tower network");
+      level.towerLinks = adjacency;
     });
   }
   validateCampaign();
@@ -1418,10 +1419,8 @@
       rates[index] = level.wind * (.3 + .7 * facing - gravityLoad) * localIntensity / tower.resistance;
     });
     towers.forEach((tower, index) => {
-      const links = level.connections.filter(([a, b]) => a === index || b === index);
       let transfer = 0;
-      links.forEach(([a, b, strength]) => {
-        const neighbor = a === index ? b : a;
+      level.towerLinks[index].forEach(([neighbor, strength]) => {
         const phase = Math.sin((tower.crankPhase || 0) - (towers[neighbor].crankPhase || 0));
         transfer += (rates[neighbor] - rates[index]) * strength * (1 + phase * .08);
       });
