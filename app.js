@@ -1249,6 +1249,7 @@
     const previousLullWarning = state.lullWarning;
     state.lullWarning = untilLull > 0 && untilLull < 4;
     if (state.lullWarning && !previousLullWarning) audioBeep(330, .18, "triangle");
+    const previousLullRemaining = state.lullRemaining;
     if (cyclePosition >= level.lullAt && cyclePosition < level.lullAt + level.lullDuration) {
       state.lullRemaining = level.lullAt + level.lullDuration - cyclePosition;
       const lullProgress = (cyclePosition - level.lullAt) / level.lullDuration;
@@ -1260,6 +1261,8 @@
       state.lullRemaining = 0;
       state.windFactor = 1 + cycle;
     }
+    if (previousLullRemaining === 0 && state.lullRemaining > 0) audioBeep(220, .16, "sawtooth");
+    else if (previousLullRemaining > 0 && state.lullRemaining === 0) audioBeep(440, .12);
     state.wind = level.wind * state.windFactor;
     if (cyclePosition > level.lullAt + level.lullDuration) state.lullSurvived = true;
     const gravityAngle = currentGravityAngle();
@@ -1396,7 +1399,10 @@
       momentumMeter.setAttribute("aria-valuenow", String(momentum));
       momentumMeter.setAttribute("aria-valuetext", `${momentum}% rotor momentum`);
       momentumMeter.querySelector("i").style.width = `${momentum}%`;
-      row.classList.toggle("is-balanced", Math.abs(tower.gauge - level.wind * level.ratio) <= .34);
+      const difference = tower.gauge - level.wind * level.ratio;
+      row.classList.toggle("is-balanced", Math.abs(difference) <= .34);
+      row.classList.toggle("is-low", difference < -.34);
+      row.classList.toggle("is-high", difference > .34);
     });
     document.getElementById("gravity-direction").textContent = gravity.arrow;
     document.getElementById("gravity-arrow").textContent = gravity.arrow;
