@@ -89,8 +89,8 @@
 
           <section class="instrument-card gravity-card">
             <div class="card-heading"><span>GRAVITY REGULATOR</span><span class="gravity-badge" id="gravity-direction">↓</span></div>
-            <div class="gravity-content"><div class="gravity-dial"><span id="gravity-arrow">↓</span></div><div><strong id="gravity-name">SOUTH</strong><p><span id="action-count">0</span> / 5 valid adjustments<br>until next shift</p></div></div>
-            <div class="action-progress" id="action-progress" aria-label="Actions until gravity shift"><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="gravity-content"><div class="gravity-dial"><span id="gravity-arrow">↓</span></div><div><strong id="gravity-name">SOUTH</strong><p><span id="action-count">0</span> / 5 valid adjustments<br>until shift to <b id="next-gravity-direction">WEST</b></p></div></div>
+            <div class="action-progress" id="action-progress" role="progressbar" aria-label="Actions until gravity shift" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><i></i><i></i><i></i><i></i><i></i></div>
           </section>
 
           <section class="instrument-card network-card">

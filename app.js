@@ -645,16 +645,17 @@
   }
 
   function validAdjustment(index, angle) {
+    if (!Number.isInteger(index) || index < 0 || index >= towers.length || state.scene !== "game" || state.paused || state.completed) return false;
     const tower = towers[index];
     const difference = Math.atan2(Math.sin(angle - tower.angle), Math.cos(angle - tower.angle));
     if (Math.abs(difference) < .045) return false;
     const snapshot = snapshotRun();
     tower.angle = angle;
-    recordValidAction(index, snapshot);
-    return true;
+    return recordValidAction(index, snapshot);
   }
 
   function recordValidAction(index, snapshot = snapshotRun()) {
+    if (!Number.isInteger(index) || index < 0 || index >= towers.length || state.scene !== "game" || state.paused || state.completed) return false;
     rememberRun(snapshot);
     state.actions += 1;
     if (state.challengeMode) state.challengeActions = Math.max(0, state.challengeActions - 1);
@@ -701,6 +702,7 @@
     updateHud(true);
     updateToolButtons();
     draw();
+    return true;
   }
 
   function giveHint() {
@@ -791,8 +793,11 @@
     if (state.dragging && state.pointerTower >= 0) {
       const index = state.pointerTower;
       const difference = Math.atan2(Math.sin(towers[index].angle - state.dragRotorStart), Math.cos(towers[index].angle - state.dragRotorStart));
-      if (Math.abs(difference) >= .045) recordValidAction(index, state.dragSnapshot);
-      else towers[index].angle = state.dragRotorStart;
+      if (Math.abs(difference) >= .045) {
+        if (!recordValidAction(index, state.dragSnapshot)) towers[index].angle = state.dragRotorStart;
+      } else {
+        towers[index].angle = state.dragRotorStart;
+      }
     }
     state.dragging = false;
     state.pointerTower = -1;
@@ -1373,7 +1378,11 @@
     document.getElementById("gravity-arrow").textContent = gravity.arrow;
     document.getElementById("gravity-name").textContent = gravity.name;
     document.getElementById("action-count").textContent = state.actions % 5;
-    document.querySelectorAll("#action-progress i").forEach((item, index) => item.classList.toggle("filled", index < state.actions % 5));
+    const actionsUntilShift = state.actions % 5;
+    const actionProgress = document.getElementById("action-progress");
+    actionProgress.setAttribute("aria-valuenow", String(actionsUntilShift));
+    document.getElementById("next-gravity-direction").textContent = gravityStates[(state.gravityIndex + 1) % gravityStates.length].name;
+    actionProgress.querySelectorAll("i").forEach((item, index) => item.classList.toggle("filled", index < actionsUntilShift));
     const allBalanced = towers.every(tower => Math.abs(tower.gauge - level.wind * level.ratio) <= .34);
     document.getElementById("stability-label").innerHTML = `NETWORK STABILITY <strong>${allBalanced ? "IN BALANCE" : state.stableTime > 0 ? "SETTLING…" : "UNBALANCED"}</strong>`;
     document.getElementById("network-status").textContent = state.lullRemaining > 0 ? "CRANKS UNDER LOAD" : "NETWORK LIVE";
